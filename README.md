@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Urban Traffic Analytics Research Proposal
 
 ## Overview
@@ -278,3 +279,6 @@ This implementation provides:
 6. **Flexible Configuration**: YAML-based configuration system
 
 The project is designed to be research-ready and can serve as a foundation for various traffic analytics studies with clear documentation and reproducible experimental frameworks.
+=======
+# Urban_Traffic_Analytics
+>>>>>>> 47017bba13efe8cc725fcdb39f718ee200a20e3b
