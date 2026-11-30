@@ -1,0 +1,451 @@
+"""
+Traffic Analytics Configuration
+
+Configuration file for the Urban Traffic Analytics Research Project
+This file contains all configurable parameters for the research proposal implementation.
+"""
+
+# ============================================================
+# DATA CONFIGURATION                           #
+# ============================================================
+
+data:
+  # Primary dataset configuration
+  primary_dataset: "METR-LA"
+  
+  # Dataset paths (relative to project root)
+  raw_data_path: "data/raw"
+  bronze_path: "data/bronze"
+  silver_path: "data/silver"
+  gold_path: "data/gold"
+  
+  # METR-LA dataset configuration
+  metr_la:
+    filename: "METR-LA.csv"
+    format: "csv"
+    encoding: "utf-8"
+    separator: ","
+    has_header: true
+    infer_schema: false
+    schema_path: null
+    
+  # PEMS-BAY dataset configuration (optional)
+  pems_bay:
+    filename: "PEMS-BAY.csv"
+    format: "csv"
+    encoding: "utf-8"
+    separator: ","
+    has_header: true
+    infer_schema: false
+    schema_path: null
+    
+# ============================================================#
+# MODEL CONFIGURATION                           #
+# ============================================================
+
+model:
+  # Random Forest model configuration
+  random_forest:
+    num_trees: 100
+    max_depth: 20
+    min_instances_per_node: 10
+    feature_importance: true
+    
+  # Baseline model configuration
+  baseline:
+    type: "persistence"
+    prediction_window: 15  # minutes
+    
+  # Feature engineering configuration
+  feature_engineering:
+    lag_minutes: [5, 10, 15]
+    include_time_features: true
+    include_day_features: true
+    include_weekend_flag: true
+    
+  # Data splitting configuration
+  data_split:
+    train_ratio: 0.7
+    validation_ratio: 0.15
+    test_ratio: 0.15
+    random_seed: 42
+    chronological_split: true
+    
+# ============================================================#
+# EXPERIMENT CONFIGURATION                      #
+# ============================================================
+
+experiments:
+  # Scalability experiment configurations
+  scalability:
+    data_sizes: ["small", "medium", "large"]
+    size_ratios:
+      small: 0.1
+      medium: 0.5
+      large: 1.0
+    
+  # Compute configuration experiments
+  compute_configs:
+    small:
+      executor_cores: 2
+      executor_memory: "4g"
+      num_executors: 2
+      memory_overhead: "1g"
+      
+    medium:
+      executor_cores: 4
+      executor_memory: "8g"
+      num_executors: 4
+      memory_overhead: "2g"
+      
+    large:
+      executor_cores: 8
+      executor_memory: "16g"
+      num_executors: 8
+      memory_overhead: "4g"
+      
+  # Ingestion latency experiment
+  ingestion_latency:
+    num_files_tested: 10
+    experiment_duration_minutes: 30
+    
+# ============================================================#
+# EVALUATION CONFIGURATION                      #
+# ============================================================
+
+evaluation:
+  # Metrics configuration
+  metrics:
+    mae: true
+    rmse: true
+    mape: true
+    r2: true
+    mean_absolute_percentage_error: true
+    mean_squared_error: true
+    root_mean_squared_error: true
+    
+  # Thresholds for quality checks
+  thresholds:
+    min_speed: 0
+    max_speed: 200
+    max_missing_percentage: 0.05
+    
+  # Plotting configuration
+  plotting:
+    dpi: 150
+    figure_size: [12, 8]
+    style: "seaborn"
+    color_palette: "Set2"
+    
+  # Dashboard configuration
+  dashboard:
+    enable_web_interface: false
+    port: 8050
+    host: "localhost"
+    
+# ============================================================#
+# LOGGING AND MONITORING                       #
+# ============================================================
+
+logging:
+  # Logging configuration
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  handlers:
+    - type: "file"
+      filename: "traffic_analytics.log"
+      max_bytes: 10485760
+      backup_count: 5
+      
+    - type: "stream"
+      stream: "stdout"
+      
+  # Monitoring configuration
+  monitoring:
+    enable_performance_metrics: true
+    enable_memory_tracking: true
+    enable_time_tracking: true
+    log_interval: 60  # seconds
+    
+# ============================================================#
+# FEATURE ENGINEERING                           #
+# ============================================================
+
+feature_engineering:
+  # Time-based features
+  time_features:
+    extract_hour: true
+    extract_day_of_week: true
+    extract_day_of_month: false
+    extract_month: false
+    extract_quarter: false
+    is_weekend: true
+    is_business_hour: true
+    is_holiday: false
+    
+  # Lag features configuration
+  lag_features:
+    windows_minutes: [5, 10, 15, 30, 60]
+    include_all_lags: true
+    min_periods_for_lag: 1
+    
+  # Aggregation features
+  aggregation_features:
+    daily_mean: true
+    daily_std: false
+    weekly_mean: false
+    monthly_mean: false
+    
+  # Feature scaling
+  feature_scaling:
+    standardize: true
+    normalize: false
+    robust_scaling: false
+    
+# ============================================================#
+# DATA QUALITY VALIDATION                       #
+# ============================================================
+
+data_quality:
+  # Validation rules
+  validation_rules:
+    check_missing_values: true
+    check_duplicate_records: true
+    check_timestamp_format: true
+    check_sensor_id_format: true
+    check_value_ranges: true
+    check_data_consistency: true
+    
+  # Quality flag configuration
+  quality_flags:
+    valid_threshold: 0.95
+    suspicious_threshold: 0.05
+    missing_threshold: 0.05
+    
+  # Cleaning policies
+  cleaning_policies:
+    remove_duplicates: true
+    fill_missing_with_mean: false
+    fill_missing_with_median: false
+    remove_outliers: true
+    remove_suspicious_values: true
+    
+# ============================================================#
+# STREAMING CONFIGURATION                        #
+# ============================================================
+
+streaming:
+  # Auto Loader configuration
+  auto_loader:
+    format: "csv"
+    schema_location: "schema.json"
+    schema_evolution_enabled: true
+    max_files_per_batch: 10
+    min_partitions: 4
+    max_partitions: 200
+    
+  # Checkpoint configuration
+  checkpoint:
+    location: "checkpoints/traffic_analytics"
+    max_memory_size: "1g"
+    write_ahead_timeout: 120
+    
+  # Streaming evaluation
+  evaluation:
+    batch_interval: 60  # seconds
+    max_records_per_batch: 1000000
+    state_cleanup_interval: 300
+    
+# ============================================================#
+# REPORTING AND VISUALIZATION                   #
+# ============================================================
+
+reporting:
+  # Report configuration
+  report:
+    format: "json"
+    include_detailed_metrics: true
+    include_plots: true
+    include_confusion_matrix: false
+    include_feature_importance: true
+    
+  # Visualization configuration
+  visualization:
+    theme: "whitegrid"
+    dpi: 150
+    save_format: "png"
+    include_interactivity: true
+    
+  # Dashboard configuration
+  dashboard:
+    enable_web_interface: false
+    port: 8050
+    host: "localhost"
+    
+# ============================================================#
+# SECURITY AND ACCESS CONTROL                    #
+# ============================================================
+
+security:
+  # Data access configuration
+  data_access:
+    require_authentication: false
+    encrypt_data_at_rest: true
+    encrypt_data_in_transit: true
+    
+  # Access control
+  access_control:
+    role_based_access: true
+    permission_levels:
+      - "read"
+      - "write"
+      - "execute"
+      - "admin"
+      
+  # Audit logging
+  audit_logging:
+    enabled: true
+    log_format: "json"
+    log_retention_days: 365
+    include_user_info: true
+    include_source_ip: true
+    include_user_agent: true
+    
+# ============================================================#
+# PERFORMANCE AND OPTIMIZATION                  #
+# ============================================================
+
+optimization:
+  # Spark configuration
+  spark:
+    sql_shuffle_partitions: 200
+    default_parallelism: 200
+    max_result_size: "1g"
+    serializer: "kyro"
+    compressor: "lz4"
+    broadcast_threshold: "100m"
+    
+  # Memory configuration
+  memory:
+    driver_memory: "4g"
+    executor_memory: "8g"
+    off_heap_memory: "0g"
+    python_gc_threshold: 0.5
+    
+  # Cache configuration
+    cache:
+      enable_query_caching: true
+      cache_ttl_seconds: 300
+      max_cache_size_mb: 1000
+      
+  # Performance monitoring
+    monitoring:
+      enable_perf_metrics: true
+      enable_memory_profiling: true
+      enable_thread_profiling: false
+      sample_interval: 60
+      max_history_size: 1000
+      
+# ============================================================#
+# RESEARCH AND ETHICS                          #
+# ============================================================
+
+research:
+  # Ethics configuration
+  ethics:
+    review_required: false
+    informed_consent_required: false
+    data_privacy_compliance: true
+    ethical_approval_needed: false
+    
+  # Reproducibility
+    reproducibility:
+      code_repository: "https://github.com/your-org/urban-traffic-analytics"
+      documentation_version: "1.0"
+      data_version_control: true
+      experiment_reproducibility: true
+      
+  # Attribution
+    attribution:
+      cite_paper: true
+      include_doi: true
+      credit_authors: true
+      acknowledge_funders: true
+      
+# ============================================================#
+# BACKUP AND RECOVERY                           #
+# ============================================================
+
+backup:
+  # Backup configuration
+  backup:
+    enable_backups: true
+    backup_frequency: "daily"
+    backup_location: "backups/"
+    retention_days: 30
+    compression: "gzip"
+    encryption: true
+    
+  # Recovery configuration
+    recovery:
+      automatic_recovery: true
+      recovery_strategy: "last_good_checkpoint"
+      max_retries: 3
+      retry_delay_seconds: 10
+      
+# ============================================================#
+# EXTENSION POINTS                              #
+# ============================================================
+
+extensions:
+  # Additional datasets
+  datasets:
+    pems_bay:
+      enabled: false
+      access_method: "api"
+      rate_limit_per_minute: 60
+      
+    caltrans_pems:
+      enabled: false
+      account_required: true
+      data_format: "csv"
+      
+    international_data:
+      enabled: false
+      source: "research_collaborations"
+      access_protocol: "secure_api"
+      
+  # Advanced models
+  models:
+    gradient_boosted_trees:
+      enabled: false
+      max_iterations: 100
+      learning_rate: 0.1
+      
+    deep_learning:
+      enabled: false
+      framework: "tensorflow"
+      model_type: "lstm"
+      sequence_length: 100
+      
+    spatial_temporal:
+      enabled: false
+      framework: "pytorch"
+      model_type: "graph_convolutional"
+      
+  # Advanced features
+  features:
+    weather_data:
+      enabled: false
+      source: "api"
+      update_frequency: "hourly"
+      
+    traffic_incidents:
+      enabled: false
+      source: "government_api"
+      update_frequency: "realtime"
+      
+    public_events:
+      enabled: false
+      source: "calendar_api"
+      update_frequency: "daily"

@@ -1,0 +1,319 @@
+"""Traffic Analytics Configuration Module (D Drive Version)"""
+from typing import Dict, Any
+
+class TrafficAnalyticsConfig:
+    """Configuration class for traffic analytics pipeline."""
+    
+    def __init__(self):
+        # Spark configuration
+        self.APP_NAME = "UrbanTrafficAnalytics"
+        self.SPARK_VERSION = "3.5.0"
+        self.MASTER = "local[*]"
+        self.SPARK_SQL_SHUFFLE_PARTITIONS = 200
+        self.SPARK_DEFAULT_PARALLELISM = 200
+        self.SPARK_ADAPTIVE_ENABLED = True
+        self.SPARK_ADAPTIVE_COALESCE_PARTITIONS_ENABLED = True
+        self.SPARK_DRIVER_MEMORY = "2g"
+        self.SPARK_EXECUTOR_MEMORY = "4g"
+        
+        # Data configuration
+        self.PRIMARY_DATASET = "METR-LA"
+        self.DATA_PATH = "data/raw"
+        self.TARGET_FEATURE = "speed"
+        self.TIME_COLUMN = "timestamp"
+        self.SENSOR_COLUMN = "sensor_id"
+        self.PREDICTION_HORIZON_MINUTES = 15
+        
+        # Model configuration
+        self.FEATURES = [
+            "speed_lag_5", 
+            "speed_lag_10", 
+            "speed_lag_15", 
+            "hour", 
+            "day_of_week", 
+            "is_weekend"
+        ]
+        self.RANDOM_SEED = 42
+        
+        # Experiment configuration
+        self.TRAIN_SPLIT_RATIO = 0.7
+        self.VAL_SPLIT_RATIO = 0.15
+        self.TEST_SPLIT_RATIO = 0.15
+        
+        # Compute configurations for experiments
+        self.COMPUTE_CONFIGS = {
+            "small": {
+                "executor_cores": 2,
+                "executor_memory": "4g",
+                "num_executors": 2
+            },
+            "medium": {
+                "executor_cores": 4,
+                "executor_memory": "8g",
+                "num_executors": 4
+            },
+            "large": {
+                "executor_cores": 8,
+                "executor_memory": "16g",
+                "num_executors": 8
+            }
+        }
+        
+        # Quality thresholds
+        self.QUALITY_THRESHOLDS = {
+            "min_speed": 0,
+            "max_speed": 200,
+            "max_missing_percentage": 0.05
+        }
+        
+        # Experiment configurations
+        self.EXPERIMENT_SIZES = ["small", "medium", "large"]
+        
+        # Logging level
+        self.LOGGING_LEVEL = "INFO"
+        
+        # Feature engineering configuration
+        self.LAG_MINUTES = [5, 10, 15]
+        self.TIME_FEATURES = {
+            "extract_hour": True,
+            "extract_day_of_week": True,
+            "extract_day_of_month": False,
+            "extract_month": False,
+            "extract_quarter": False,
+            "is_weekend": True,
+            "is_business_hour": True,
+            "is_holiday": False
+        }
+        
+        # Feature scaling
+        self.FEATURE_SCALING = {
+            "standardize": True,
+            "normalize": False,
+            "robust_scaling": False
+        }
+        
+        # Data quality validation
+        self.data_quality = {
+            "validation_rules": {
+                "check_missing_values": True,
+                "check_duplicate_records": True,
+                "check_timestamp_format": True,
+                "check_sensor_id_format": True,
+                "check_value_ranges": True,
+                "check_data_consistency": True
+            },
+            "quality_flags": {
+                "valid_threshold": 0.95,
+                "suspicious_threshold": 0.05,
+                "missing_threshold": 0.05
+            },
+            "cleaning_policies": {
+                "remove_duplicates": True,
+                "fill_missing_with_mean": False,
+                "fill_missing_with_median": False,
+                "remove_outliers": True,
+                "remove_suspicious_values": True
+            }
+        }
+        
+        # Streaming configuration
+        self.streaming = {
+            "auto_loader": {
+                "format": "csv",
+                "schema_location": "schema.json",
+                "schema_evolution_enabled": True,
+                "max_files_per_batch": 10,
+                "min_partitions": 4,
+                "max_partitions": 200
+            },
+            "checkpoint": {
+                "location": "checkpoints/traffic_analytics",
+                "max_memory_size": "1g",
+                "write_ahead_timeout": 120
+            },
+            "evaluation": {
+                "batch_interval": 60,
+                "max_records_per_batch": 1000000,
+                "state_cleanup_interval": 300
+            }
+        }
+        
+        # Reporting configuration
+        self.reporting = {
+            "format": "json",
+            "include_detailed_metrics": True,
+            "include_plots": True,
+            "include_feature_importance": True,
+            "visualization": {
+                "theme": "whitegrid",
+                "dpi": 150,
+                "save_format": "png",
+                "include_interactivity": True
+            },
+            "dashboard": {
+                "enable_web_interface": False,
+                "port": 8050,
+                "host": "localhost"
+            }
+        }
+        
+        # Security configuration
+        self.security = {
+            "data_access": {
+                "require_authentication": False,
+                "encrypt_data_at_rest": True,
+                "encrypt_data_in_transit": True
+            },
+            "access_control": {
+                "role_based_access": True,
+                "permission_levels": ["read", "write", "execute", "admin"]
+            },
+            "audit_logging": {
+                "enabled": True,
+                "log_format": "json",
+                "log_retention_days": 365,
+                "include_user_info": True,
+                "include_source_ip": True,
+                "include_user_agent": True
+            }
+        }
+        
+        # Optimization configuration
+        self.optimization = {
+            "spark": {
+                "sql_shuffle_partitions": 200,
+                "default_parallelism": 200,
+                "max_result_size": "1g",
+                "serializer": "kyro",
+                "compressor": "lz4",
+                "broadcast_threshold": "100m"
+            },
+            "memory": {
+                "driver_memory": "4g",
+                "executor_memory": "8g",
+                "off_heap_memory": "0g",
+                "python_gc_threshold": 0.5
+            },
+            "cache": {
+                "enable_query_caching": True,
+                "cache_ttl_seconds": 300,
+                "max_cache_size_mb": 1000
+            },
+            "monitoring": {
+                "enable_perf_metrics": True,
+                "enable_memory_profiling": True,
+                "enable_thread_profiling": False,
+                "sample_interval": 60,
+                "max_history_size": 1000
+            }
+        }
+        
+        # Research and ethics
+        self.research = {
+            "ethics": {
+                "review_required": False,
+                "informed_consent_required": False,
+                "data_privacy_compliance": True,
+                "ethical_approval_needed": False
+            },
+            "reproducibility": {
+                "code_repository": "https://github.com/your-org/urban-traffic-analytics",
+                "documentation_version": "1.0",
+                "data_version_control": True,
+                "experiment_reproducibility": True
+            },
+            "attribution": {
+                "cite_paper": True,
+                "include_doi": True,
+                "credit_authors": True,
+                "acknowledge_funders": True
+            }
+        }
+        
+        # Backup and recovery
+        self.backup = {
+            "enable_backups": True,
+            "backup_frequency": "daily",
+            "backup_location": "backups/",
+            "retention_days": 30,
+            "compression": "gzip",
+            "encryption": True,
+            "recovery": {
+                "automatic_recovery": True,
+                "recovery_strategy": "last_good_checkpoint",
+                "max_retries": 3,
+                "retry_delay_seconds": 10
+            }
+        }
+        
+        # Extensions
+        self.extensions = {
+            "datasets": {
+                "pems_bay": {
+                    "enabled": False,
+                    "access_method": "api",
+                    "rate_limit_per_minute": 60
+                },
+                "caltrans_pems": {
+                    "enabled": False,
+                    "account_required": True,
+                    "data_format": "csv"
+                },
+                "international_data": {
+                    "enabled": False,
+                    "source": "research_collaborations",
+                    "access_protocol": "secure_api"
+                }
+            },
+            "models": {
+                "gradient_boosted_trees": {
+                    "enabled": False,
+                    "max_iterations": 100,
+                    "learning_rate": 0.1
+                },
+                "deep_learning": {
+                    "enabled": False,
+                    "framework": "tensorflow",
+                    "model_type": "lstm",
+                    "sequence_length": 100
+                },
+                "spatial_temporal": {
+                    "enabled": False,
+                    "framework": "pytorch",
+                    "model_type": "graph_convolutional"
+                }
+            },
+            "features": {
+                "weather_data": {
+                    "enabled": False,
+                    "source": "api",
+                    "update_frequency": "hourly"
+                },
+                "traffic_incidents": {
+                    "enabled": False,
+                    "source": "government_api",
+                    "update_frequency": "realtime"
+                },
+                "public_events": {
+                    "enabled": False,
+                    "source": "calendar_api",
+                    "update_frequency": "daily"
+                }
+            }
+        }
+```
+
+Now let me create the requirements.txt file.</think>Now let me create the requirements.txt file:
+<tool_call>
+<function=write>
+<parameter=content>
+spark>=3.5.0
+pyspark>=3.5.0
+pandas>=1.3.0
+numpy>=1.21.0
+matplotlib>=3.5.0
+seaborn>=0.11.0
+requests>=2.25.0
+jinja2>=3.0.0
+pyarrow>=10.0.0
+delta-spark>=3.0.0

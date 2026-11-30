@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Road Map · Urban Traffic Analytics</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="authed">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">◈</span>
+      <div>
+        <h1>Live Road Map</h1>
+        <p class="subtitle">Traffic kit: IR counter · ultrasonic · DS18B20 · ESP32</p>
+      </div>
+    </div>
+    <div class="topbar-meta">
+      <span id="device-pill" class="badge">…</span>
+      <span id="user-badge" class="badge user-badge">–</span>
+      <a href="/" class="btn-ghost">Dashboard</a>
+      <button id="logout-btn" class="btn-ghost" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <main id="app" class="map-layout">
+    <section class="card map-card">
+      <div class="card-head">
+        <h2>Road Map</h2>
+        <span class="card-sub"><span id="ws-dot" class="dot"></span> <span id="ws-status">connecting…</span></span>
+      </div>
+      <svg id="roadmap" viewBox="0 0 820 460" preserveAspectRatio="xMidYMid meet"></svg>
+    </section>
+
+    <aside class="map-side">
+      <section class="card">
+        <div class="card-head">
+          <h2>Route Card</h2>
+          <span class="card-sub" id="route-primary-sub">primary: –</span>
+        </div>
+        <div id="route-card" class="route-list"></div>
+      </section>
+
+      <section class="card" data-min-role="analyst">
+        <div class="card-head">
+          <h2>Traffic-Light Dials</h2>
+          <span class="card-sub">green time (5–45 s)</span>
+        </div>
+        <div id="signal-dials" class="dial-list"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Sensors</h2>
+          <span class="card-sub" id="sensor-source">–</span>
+        </div>
+        <div class="sensor-grid">
+          <div class="sensor"><span class="sensor-label">IR count</span><span class="sensor-value" id="s-ir">–</span></div>
+          <div class="sensor"><span class="sensor-label">Queue (waiting)</span><span class="sensor-value" id="s-queue">–</span></div>
+          <div class="sensor"><span class="sensor-label">Stop bar</span><span class="sensor-value" id="s-stop">–</span></div>
+          <div class="sensor"><span class="sensor-label">DS18B20</span><span class="sensor-value" id="s-temp">–</span></div>
+          <div class="sensor"><span class="sensor-label">Active vehicles</span><span class="sensor-value" id="s-active">–</span></div>
+          <div class="sensor"><span class="sensor-label">Completed</span><span class="sensor-value" id="s-done">–</span></div>
+        </div>
+      </section>
+
+      <div id="map-error" class="error-banner hidden"></div>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <span>Live map · 10 Hz WebSocket · device ingest <code>POST /api/live/ingest</code></span>
+    <span class="muted">dials &amp; route switching require <code>analyst</code> role</span>
+  </footer>
+
+  <script src="map.js"></script>
+</body>
+</html>

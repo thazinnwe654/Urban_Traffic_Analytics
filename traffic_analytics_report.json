@@ -1,0 +1,125 @@
+{
+  "timestamp": "2026-11-30 14:16:40",
+  "dataset": "METR-LA",
+  "data_summary": {
+    "total_records": 25920,
+    "missing_values": {
+      "speed": {
+        "count": 519,
+        "percentage": 2.002314814814815
+      }
+    },
+    "duplicate_records": 0,
+    "schema_info": {
+      "timestamp": "TimestampType()",
+      "sensor_id": "StringType()",
+      "speed": "DoubleType()",
+      "ingested_at": "TimestampType()",
+      "source_file": "StringType()",
+      "dataset_source": "StringType()"
+    },
+    "timestamp_range": {
+      "min": "2012-06-01 00:00:00",
+      "max": "2012-06-03 23:59:00",
+      "duration_minutes": 4319.0
+    },
+    "sensor_count": 6,
+    "value_ranges": {
+      "speed": {
+        "min": 22.3,
+        "max": 299.7,
+        "mean": 51.96024959647258
+      }
+    }
+  },
+  "silver_quality": {
+    "total_records": 25151,
+    "sensor_count": 6,
+    "timestamp_range": {
+      "min": "2012-06-01 00:00:00",
+      "max": "2012-06-03 23:59:00",
+      "duration_hours": 71.98333333333333
+    },
+    "missing_values": {},
+    "duplicate_records": {
+      "count": 0,
+      "percentage": 0.0
+    },
+    "quality_flags": {
+      "valid": 25151
+    },
+    "data_distribution": {
+      "valid": {
+        "min": 22.3,
+        "max": 70.0,
+        "mean": 49.996513061111266,
+        "std": 9.08849005385736
+      }
+    }
+  },
+  "gold_summary": {
+    "total_records": 25061,
+    "train_records": 17542,
+    "val_records": 3759,
+    "test_records": 3760,
+    "feature_engineering_seconds": 16.53399634361267
+  },
+  "model_performance": {
+    "random_forest": {
+      "train_mae": 2.459707179627553,
+      "val_mae": 2.8822327887994286,
+      "val_r2": 0.6654513879356692,
+      "test_mae": 2.922875546934161,
+      "test_rmse": 3.645577732827544,
+      "test_r2": 0.8883664713432379,
+      "test_mape": 6.389548325137214
+    },
+    "persistence_baseline": {
+      "mae": 3.604601063829786,
+      "rmse": 4.530747495981251,
+      "r2": 0.827574440034341
+    }
+  },
+  "scalability_results": [
+    {
+      "data_size": "small",
+      "sample_ratio": 0.1,
+      "total_records": 2520,
+      "feature_records": 2430,
+      "processing_time_seconds": 1.1959404945373535,
+      "throughput_records_per_second": 2031.8736685473964,
+      "records_per_second": 2031.8736685473964,
+      "measured": true
+    },
+    {
+      "data_size": "medium",
+      "sample_ratio": 0.5,
+      "total_records": 12666,
+      "feature_records": 12576,
+      "processing_time_seconds": 1.022625207901001,
+      "throughput_records_per_second": 12297.760609493469,
+      "records_per_second": 12297.760609493469,
+      "measured": true
+    },
+    {
+      "data_size": "large",
+      "sample_ratio": 1.0,
+      "total_records": 25151,
+      "feature_records": 25061,
+      "processing_time_seconds": 0.9520878791809082,
+      "throughput_records_per_second": 26322.150032579197,
+      "records_per_second": 26322.150032579197,
+      "measured": true
+    }
+  ],
+  "compute_results": [],
+  "compute_results_note": "Local Spark mode cannot vary executor counts/memory; no synthetic compute-configuration results are reported. Use UTA_SPARK_MODE=databricks to benchmark cluster compute configurations.",
+  "ingestion_results": {
+    "num_files_tested": 1,
+    "average_ingestion_latency_seconds": 48.574931621551514,
+    "p95_ingestion_latency_seconds": 48.574931621551514,
+    "max_ingestion_latency_seconds": 48.574931621551514,
+    "files_per_second": 0.020586750544314185,
+    "measured": true
+  }
+}

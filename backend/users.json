@@ -1,0 +1,19 @@
+{
+  "users": {
+    "admin": {
+      "password_hash": "scrypt$df15c8c2da58778f7e5be4675e7b7539$8fe73eed916a58907885d395bf1a972b676d01dcd41ee4ccee6c9e23b84b914b",
+      "role": "admin",
+      "created_at": "2026-11-03T03:47:13+00:00"
+    },
+    "analyst": {
+      "password_hash": "scrypt$16ee9ae28659c7150e1ee314381b7bc8$9bfa06bfad7b0969045bbee4c2e18a2b5d43d2abffa9a9ac565f5fd63d8f457b",
+      "role": "analyst",
+      "created_at": "2026-11-03T03:47:13+00:00"
+    },
+    "viewer": {
+      "password_hash": "scrypt$5445bd50a82f54098aa64d77198644f6$1e3805be03efbf2d5fcfa1da249602985fcba4f4ed8a4879d765495256e9ad4d",
+      "role": "viewer",
+      "created_at": "2026-11-03T03:47:13+00:00"
+    }
+  }
+}

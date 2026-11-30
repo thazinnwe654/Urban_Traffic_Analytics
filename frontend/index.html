@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Urban Traffic Analytics</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="login-view" class="login-view">
+    <div class="login-card">
+      <div class="login-brand">
+        <span class="logo">◈</span>
+        <h1>Urban Traffic Analytics</h1>
+      </div>
+      <p class="login-sub">Sign in to access the dashboard</p>
+      <form id="login-form" autocomplete="off">
+        <label for="login-username">Username</label>
+        <input id="login-username" name="username" required autofocus />
+        <label for="login-password">Password</label>
+        <input id="login-password" name="password" type="password" required />
+        <button type="submit" class="btn-primary">Sign in</button>
+        <p id="login-error" class="login-error" role="alert"></p>
+      </form>
+      <div class="login-hint">
+        <span class="hint-title">Demo accounts</span>
+        <code>admin / admin123</code> full access
+        <code>analyst / analyst123</code> experiments &amp; predictions
+        <code>viewer / viewer123</code> basic dashboard
+      </div>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">◈</span>
+      <div>
+        <h1>Urban Traffic Analytics</h1>
+        <p class="subtitle">Distributed Data Engineering &amp; AI-Based Congestion Prediction</p>
+      </div>
+    </div>
+    <div class="topbar-meta">
+      <span id="dataset-badge" class="badge">…</span>
+      <span id="report-time" class="muted"></span>
+      <span id="health-dot" class="dot" title="API health"></span>
+      <span id="user-badge" class="badge user-badge">–</span>
+      <button id="logout-btn" class="btn-ghost" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <main id="app">
+    <section class="kpis" id="kpi-grid">
+      <div class="card kpi"><span class="kpi-label">RF Test MAE</span><span class="kpi-value" id="kpi-rf-mae">–</span><span class="kpi-hint" id="kpi-rf-mae-hint"></span></div>
+      <div class="card kpi"><span class="kpi-label">Baseline MAE</span><span class="kpi-value" id="kpi-base-mae">–</span><span class="kpi-hint">persistence</span></div>
+      <div class="card kpi"><span class="kpi-label">RF Test R²</span><span class="kpi-value" id="kpi-r2">–</span><span class="kpi-hint" id="kpi-r2-hint"></span></div>
+      <div class="card kpi"><span class="kpi-label">Gold Records</span><span class="kpi-value" id="kpi-records">–</span><span class="kpi-hint" id="kpi-records-hint"></span></div>
+      <div class="card kpi"><span class="kpi-label">Peak Throughput</span><span class="kpi-value" id="kpi-throughput">–</span><span class="kpi-hint">records/sec</span></div>
+      <div class="card kpi"><span class="kpi-label">Ingestion p95</span><span class="kpi-value" id="kpi-p95">–</span><span class="kpi-hint">seconds / file</span></div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card chart-card">
+        <div class="card-head">
+          <h2>Prediction Accuracy</h2>
+          <span class="card-sub">Random Forest vs persistence baseline (MAE)</span>
+        </div>
+        <div id="chart-accuracy" class="chart"></div>
+      </div>
+
+      <div class="card chart-card" data-min-role="analyst">
+        <div class="card-head">
+          <h2>Scalability</h2>
+          <span class="card-sub">Processing time &amp; throughput by data size</span>
+        </div>
+        <div id="chart-scalability" class="chart"></div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card chart-card" data-min-role="analyst">
+        <div class="card-head">
+          <h2>Compute Configurations</h2>
+          <span class="card-sub">Training time by cluster config (trees)</span>
+        </div>
+        <div id="chart-compute" class="chart"></div>
+      </div>
+
+      <div class="card chart-card">
+        <div class="card-head">
+          <h2>Sensor Speed Time Series</h2>
+          <div class="controls">
+            <label for="sensor-select">Sensor</label>
+            <select id="sensor-select"></select>
+          </div>
+        </div>
+        <div id="chart-timeseries" class="chart"></div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card chart-card" data-min-role="analyst">
+        <div class="card-head">
+          <h2>Predicted vs Actual (test sample)</h2>
+          <span class="card-sub" id="pred-sub">15-minute-ahead speed forecast</span>
+        </div>
+        <div id="chart-predictions" class="chart"></div>
+      </div>
+
+      <div class="card" data-min-role="analyst">
+        <div class="card-head">
+          <h2>Data Quality</h2>
+          <span class="card-sub">Bronze → Silver cleaning summary</span>
+        </div>
+        <div id="quality-table" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <section class="card" data-min-role="analyst">
+      <div class="card-head">
+        <h2>Experiment Details</h2>
+        <span class="card-sub">Scalability &amp; compute runs from the latest pipeline execution</span>
+      </div>
+      <div id="experiment-table" class="table-wrap"></div>
+    </section>
+
+    <section class="card" id="admin-section" data-min-role="admin">
+      <div class="card-head">
+        <h2>User Management</h2>
+        <span class="card-sub">Create accounts and assign roles (admin only)</span>
+      </div>
+      <div class="admin-grid">
+        <form id="create-user-form" class="admin-form" autocomplete="off">
+          <h3>Add user</h3>
+          <label for="new-username">Username</label>
+          <input id="new-username" required minlength="3" maxlength="32" placeholder="3-32 chars" />
+          <label for="new-password">Password</label>
+          <input id="new-password" type="password" required minlength="6" placeholder="min 6 chars" />
+          <label for="new-role">Role</label>
+          <select id="new-role">
+            <option value="viewer">viewer — basic dashboard</option>
+            <option value="analyst">analyst — experiments &amp; predictions</option>
+            <option value="admin">admin — full access</option>
+          </select>
+          <button type="submit" class="btn-primary">Create user</button>
+          <p id="admin-msg" class="admin-msg" role="status"></p>
+        </form>
+        <div id="users-table" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <div id="error-banner" class="error-banner hidden"></div>
+  </main>
+
+  <footer class="footer">
+    <span>Urban Traffic Analytics · METR-LA · Spark <span id="spark-ver"></span></span>
+    <span class="muted">roles: <code>viewer</code> <code>/api/viewer/*</code> · <code>analyst</code> <code>/api/analyst/*</code> · <code>admin</code> <code>/api/admin/*</code></span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
